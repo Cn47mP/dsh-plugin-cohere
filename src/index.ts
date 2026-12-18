@@ -8,7 +8,7 @@
  * @module dsh-plugin-cohere
  */
 
-import { assertUsableApiKey } from '@deepseek-ai/dsh-llm';
+import { normalizeApiKey } from '@deepseek-ai/dsh-credentials';
 import type { Context } from '@deepseek-ai/cordis';
 import { CohereAdapter } from './adapter.js';
 import { Config, PROVIDER, resolveOptions } from './config.js';
@@ -44,25 +44,43 @@ interface ContextParts {
  * Resolve the Cohere API key for one credential reference.
  *
  * The credentials service is authoritative; the launching environment is the
- * documented fallback for headless runs. `assertUsableApiKey` rejects values
+ * documented fallback for headless runs. `normalizeApiKey` rejects values
  * that cannot be sent as a header before any request is made.
  * @param parts - the plugin context, narrowed to what this needs.
  * @param ref - credential reference name.
  * @returns a usable API key.
  * @throws CohereFailure with `MISSING_CREDENTIAL` when neither source has one.
  */
+/**
+ * Validate one supplied key, wording the diagnostic for this plugin.
+ * @param raw - the key exactly as stored or exported.
+ * @param ref - credential reference name, for the diagnostic.
+ * @returns the trimmed, usable API key.
+ * @throws CohereFailure with `MISSING_CREDENTIAL` when the key is unusable.
+ */
+function assertUsableApiKey(raw: string, ref: string): string {
+  const check = normalizeApiKey(raw);
+  if (check.ok) return check.value;
+  throw new CohereFailure(
+    check.reason === 'empty'
+      ? `cohere: API key for ${ref} is empty (${PACKAGE})`
+      : `cohere: API key for ${ref} contains characters that cannot be sent in an HTTP header (${PACKAGE})`,
+    'MISSING_CREDENTIAL',
+  );
+}
+
 async function resolveApiKey(parts: ContextParts, ref: string): Promise<string> {
   const credentials = parts.get('credentials') as CredentialsLike | undefined;
   if (credentials !== undefined && typeof credentials.resolve === 'function') {
     const hit = await credentials.resolve(ref);
     const value = hit?.value;
     if (typeof value === 'string' && value.trim().length > 0) {
-      return assertUsableApiKey(value, PACKAGE, ref);
+      return assertUsableApiKey(value, ref);
     }
   }
   const ambient = process.env[ref];
   if (typeof ambient === 'string' && ambient.trim().length > 0) {
-    return assertUsableApiKey(ambient, PACKAGE, ref);
+    return assertUsableApiKey(ambient, ref);
   }
   throw new CohereFailure(
     `cohere: no API key for provider route "${PROVIDER}"; store ${ref} through the credentials service (the web Models page writes it), or export ${ref} in the launching environment`,
