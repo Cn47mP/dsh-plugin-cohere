@@ -224,6 +224,10 @@ window.__ModuleLoader__.load({
       const [compatDraft, setCompatDraft] = React.useState('');
       const [wire, setWire] = React.useState('auto');
       const [diag, setDiag] = React.useState([]);
+      // The provider-card seat renders on every row regardless of the page's
+      // editing state, so the card folds itself: one summary line by default,
+      // the full editor only after expanding (or at once while no key is set).
+      const [open, setOpen] = React.useState(props.keyConfigured !== true);
 
       const pushDiag = (line) => setDiag((prev) => [...prev.slice(-8), line]);
 
@@ -480,9 +484,45 @@ window.__ModuleLoader__.load({
 
       const configured = props.keyConfigured === true;
 
+      if (!open) {
+        return h(
+          'div',
+          { style: { ...rowStyle, padding: '2px 0' } },
+          h(
+            'span',
+            { style: mutedStyle },
+            `${configured ? '凭据：已配置' : '凭据：未配置'} · 协议车道：${wire}`,
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () => setOpen(true),
+              style: smallButtonStyle,
+              'aria-expanded': 'false',
+            },
+            '展开编辑',
+          ),
+        );
+      }
+
       return h(
         'div',
         { style: { display: 'flex', flexDirection: 'column', gap: '10px', padding: '8px 0' } },
+        h(
+          'div',
+          { style: rowStyle },
+          h(
+            'button',
+            {
+              type: 'button',
+              onClick: () => setOpen(false),
+              style: smallButtonStyle,
+              'aria-expanded': 'true',
+            },
+            '收起',
+          ),
+        ),
         h(
           'div',
           { style: rowStyle },
