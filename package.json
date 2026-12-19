@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-cohere",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "DSH model provider for Cohere — OpenAI-compatible wire by default, Cohere's native v2 lane for citations/RAG/thinking-budget. Direct wire adapter, no proxy.",
   "keywords": [
     "dsh",
@@ -41,7 +41,7 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.3-alpha.4 <0.4.0-0"
+    "dsh": ">=0.2.3-alpha.4"
   },
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('lib',{recursive:true,force:true})\"",
@@ -53,7 +53,7 @@
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.3-alpha.4 <0.4.0-0"
+      "dsh": ">=0.2.3-alpha.4"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -66,11 +66,11 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4 || ~4.2.1",
-    "@deepseek-ai/dsh-llm": "^0.2.3-alpha.4 || ^0.3.0-rc.1",
-    "@deepseek-ai/schemastery": "~3.18.4 || ~3.20.1",
+    "@deepseek-ai/cordis": ">=4.0.4",
+    "@deepseek-ai/dsh-llm": ">=0.2.3-alpha.4",
+    "@deepseek-ai/schemastery": ">=3.18.4",
     "react": "^18.2.0 || ^19.0.0",
-    "@deepseek-ai/dsh-credentials": "^0.2.3-alpha.4 || ^0.3.0-rc.1"
+    "@deepseek-ai/dsh-credentials": ">=0.2.3-alpha.4"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
